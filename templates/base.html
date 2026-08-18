@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Fuel Consumption AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20260818-premium') }}">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="{{ url_for('home') }}">
+        <div class="brand-symbol">
+          <span class="brand-symbol-core"></span>
+        </div>
+        <div class="brand-copy">
+          <strong>Fuel Consumption AI</strong>
+          <small>Engine Efficiency Intelligence</small>
+        </div>
+      </a>
+
+      <nav class="topnav" aria-label="주요 메뉴">
+        <a class="{{ 'active' if active=='home' else '' }}" href="{{ url_for('home') }}">Overview</a>
+        <a class="{{ 'active' if active=='data' else '' }}" href="{{ url_for('data_structure') }}">Data</a>
+        <a class="{{ 'active' if active=='preprocessing' else '' }}" href="{{ url_for('preprocessing') }}">Preprocess</a>
+        <a class="{{ 'active' if active=='eda' else '' }}" href="{{ url_for('eda') }}">EDA</a>
+        <a class="{{ 'active' if active=='features' else '' }}" href="{{ url_for('feature_selection') }}">Features</a>
+        <a class="{{ 'active' if active=='models' else '' }}" href="{{ url_for('models') }}">Models</a>
+        <a class="{{ 'active' if active=='tuning' else '' }}" href="{{ url_for('tuning') }}">Tuning</a>
+        <a class="predict-link {{ 'active' if active=='predict' else '' }}" href="{{ url_for('predict') }}">
+          <span class="live-dot"></span> Predict
+        </a>
+        <a class="{{ 'active' if active=='industry' else '' }}" href="{{ url_for('industry') }}">Industry</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="page-container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-container footer-inner">
+      <div>
+        <strong>Fuel Consumption AI</strong>
+        <span>Machine Learning Regression Project</span>
+      </div>
+      <span>Target · Fuel Consumption Comb (L/100 km)</span>
+    </div>
+  </footer>
+</body>
+</html>

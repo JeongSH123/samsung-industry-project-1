@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}성능 향상 / 튜닝{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <span class="eyebrow">MODEL TUNING</span>
+  <h1>모델 성능 향상</h1>
+  <p>초기 Random Forest에서 후보 모델을 확장하고 RandomizedSearchCV로 최적 조합을 탐색했습니다.</p>
+</div>
+
+<div class="page-ribbon"><span>Optimization</span><strong>Baseline에서 한 단계 더</strong><small>모델 확장 → 탐색 → 비교 → 최종 선정</small></div>
+
+<div class="note info">
+  튜닝은 Flask 실행 시마다 반복하지 않고 별도의 학습 단계에서 수행했습니다.
+  Flask에서는 튜닝 완료 후 저장된 최적 XGBoost 모델을 불러와 실시간 예측에 사용합니다.
+</div>
+
+<section class="section-block">
+  <div class="section-heading compact"><div><span class="section-number">01</span><h2>성능 향상 과정</h2></div></div>
+  <div class="tuning-flow">
+    {% for r in tuning_steps %}
+    <div class="tuning-step">
+      <div class="step-number">{{ r.step }}</div>
+      <div><strong>{{ r.title }}</strong><p>{{ r.detail }}</p></div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="content-grid two">
+  <section class="analysis-card">
+    <div class="analysis-head"><div><span>02</span><h2>R² 향상</h2></div></div>
+    <img class="chart" src="data:image/png;base64,{{ charts.before_after_r2 }}">
+    <div class="metric-grid three compact-metrics">
+      <div class="metric-card"><span>R² 절대 증가</span><strong>+{{ "%.4f"|format(improvement.r2_abs) }}</strong></div>
+      <div class="metric-card"><span>상대 개선</span><strong>{{ "%.2f"|format(improvement.r2_pct) }}%</strong></div>
+      <div class="metric-card accent"><span>최종 모델</span><strong class="metric-text">XGBoost</strong></div>
+    </div>
+  </section>
+
+  <section class="analysis-card">
+    <div class="analysis-head"><div><span>03</span><h2>오차 감소</h2></div></div>
+    <img class="chart" src="data:image/png;base64,{{ charts.before_after_errors }}">
+    <div class="metric-grid three compact-metrics">
+      <div class="metric-card"><span>MSE 감소</span><strong>{{ "%.2f"|format(improvement.mse_pct) }}%</strong></div>
+      <div class="metric-card"><span>RMSE 감소</span><strong>{{ "%.2f"|format(improvement.rmse_pct) }}%</strong></div>
+      <div class="metric-card"><span>MAE 감소</span><strong>{{ "%.2f"|format(improvement.mae_pct) }}%</strong></div>
+    </div>
+  </section>
+</div>
+
+<div class="content-grid two">
+  <section class="analysis-card">
+    <div class="analysis-head"><div><span>04</span><h2>튜닝 후보 Test R²</h2></div></div>
+    <img class="chart" src="data:image/png;base64,{{ charts.tuned_r2 }}">
+  </section>
+  <section class="analysis-card">
+    <div class="analysis-head"><div><span>05</span><h2>RandomizedSearchCV 평균 성능</h2></div></div>
+    <img class="chart" src="data:image/png;base64,{{ charts.cv_r2 }}">
+  </section>
+</div>
+
+<div class="note success">
+  XGBoost는 Test R²뿐 아니라 RandomizedSearchCV의 평균 CV R²도 세 후보 모델 중 가장 높아 최종 모델로 선정했습니다.
+</div>
+
+<section class="analysis-card">
+  <div class="analysis-head"><div><span>06</span><h2>튜닝 후 최종 결과</h2></div></div>
+  <div class="table-card">
+    <table>
+      <tr><th>Model</th><th>CV R²</th><th>Test R²</th><th>MSE</th><th>RMSE</th><th>MAE</th></tr>
+      {% for r in tuned_rows %}
+      <tr><td><b>{{ r.model }}</b></td><td>{{ r.cv_r2 }}</td><td>{{ r.test_r2 }}</td><td>{{ r.mse }}</td><td>{{ r.rmse }}</td><td>{{ r.mae }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<section class="analysis-card">
+  <div class="analysis-head"><div><span>07</span><h2>XGBoost 최적 하이퍼파라미터</h2></div></div>
+  <div class="param-grid">
+    {% for key, value in xgb_params %}
+    <div class="param-card"><span>{{ key }}</span><strong>{{ value }}</strong></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="winner-card">
+  <span class="winner-badge">TUNING COMPLETE</span>
+  <h2>XGBoost 최종 선정</h2>
+  <p>동일 Test set에서 R²와 오차 지표를 함께 비교해 실제 성능 향상을 검증했습니다.</p>
+</section>
+
+{% endblock %}

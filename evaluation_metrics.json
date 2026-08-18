@@ -1,0 +1,20 @@
+{
+  "test_rows": 1257,
+  "r2": 0.9526958009343423,
+  "mse": 0.40667320921349887,
+  "rmse": 0.637709345402354,
+  "mae": 0.4610694089387274,
+  "ppt_rounded": {
+    "r2": 0.9527,
+    "mse": 0.4067,
+    "rmse": 0.6377,
+    "mae": 0.4611
+  },
+  "residual_top5_threshold_ppt": 1.08,
+  "final_features": [
+    "Engine Size(L)",
+    "Fuel Type",
+    "Vehicle Class",
+    "Transmission"
+  ]
+}

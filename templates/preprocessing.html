@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}데이터 전처리{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <span class="eyebrow">PREPROCESSING</span>
+  <h1>데이터 전처리</h1>
+  <p>데이터를 무조건 삭제하기보다, 각 처리 기준과 이유를 함께 확인했습니다.</p>
+</div>
+
+<div class="page-ribbon"><span>Data Quality</span><strong>삭제보다 판단 근거를 우선</strong><small>결측·중복·이상치 각각의 처리 이유를 분리해 확인</small></div>
+
+<div class="metric-grid four">
+  <div class="metric-card"><span>원본</span><strong>{{ "{:,}".format(original_rows) }}</strong><small>rows</small></div>
+  <div class="metric-card"><span>결측치</span><strong>{{ missing_count }}</strong><small>건</small></div>
+  <div class="metric-card"><span>중복</span><strong>{{ "{:,}".format(duplicate_count) }}</strong><small>제거</small></div>
+  <div class="metric-card accent"><span>처리 후</span><strong>{{ "{:,}".format(clean_rows) }}</strong><small>rows</small></div>
+</div>
+
+<div class="content-grid two">
+  <section class="section-card">
+    <div class="section-mini-title"><span>01</span><h3>결측치</h3></div>
+    <div class="table-card flush">
+      <table>
+        <tr><th>Column</th><th>Missing Count</th></tr>
+        {% for r in missing_rows %}<tr><td>{{ r.column }}</td><td>{{ r.count }}</td></tr>{% endfor %}
+      </table>
+    </div>
+    {% if missing_count == 0 %}
+    <div class="note success">모든 컬럼에서 결측치가 확인되지 않았습니다.</div>
+    {% endif %}
+  </section>
+
+  <section class="section-card">
+    <div class="section-mini-title"><span>02</span><h3>중복 데이터</h3></div>
+    <p class="body-copy">
+      완전히 동일한 중복 행 <b>{{ "{:,}".format(duplicate_count) }}건</b>을 제거하여
+      {{ "{:,}".format(original_rows) }}행 → <b>{{ "{:,}".format(clean_rows) }}행</b>으로 정리했습니다.
+    </p>
+    <div class="mini-flow">
+      <div><strong>{{ "{:,}".format(original_rows) }}</strong><span>원본</span></div>
+      <i>→</i>
+      <div><strong>-{{ "{:,}".format(duplicate_count) }}</strong><span>중복</span></div>
+      <i>→</i>
+      <div><strong>{{ "{:,}".format(clean_rows) }}</strong><span>정제 후</span></div>
+    </div>
+  </section>
+</div>
+
+<section class="section-block">
+  <div class="section-heading compact"><div><span class="section-number">03</span><h2>이상치 검토</h2></div></div>
+  <div class="table-card">
+    <table>
+      <tr><th>Column</th><th>Lower</th><th>Upper</th><th>IQR Outliers</th></tr>
+      {% for r in outlier_rows %}
+      <tr><td>{{ r.column }}</td><td>{{ r.lower }}</td><td>{{ r.upper }}</td><td>{{ r.count }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="note info">일부 통계적 이상치는 실제 대배기량·다기통 차량 특성일 수 있으므로 단순 삭제하지 않았습니다.</div>
+</section>
+
+<section class="section-block">
+  <div class="highlight-band">
+    <span>Target</span>
+    <strong>{{ target }}</strong>
+  </div>
+</section>
+
+{% endblock %}

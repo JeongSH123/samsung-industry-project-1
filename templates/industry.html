@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}조선·중공업 활용{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <span class="eyebrow">INDUSTRIAL EXPANSION</span>
+  <h1>조선·중공업 활용 가능성</h1>
+  <p>현재 차량 데이터에서 검증한 분석 구조를 실제 산업용 엔진 데이터로 확장하는 시나리오입니다.</p>
+</div>
+
+<div class="page-ribbon"><span>Expansion</span><strong>차량 데이터에서 산업용 엔진으로</strong><small>모델 자체가 아니라 분석 구조와 판단 방법을 확장</small></div>
+
+<section class="soft-card industry-intro">
+  <h2>현재 모델의 적용 범위</h2>
+  <p>본 프로젝트는 차량 기반 공개 데이터를 이용하여 내연기관 연료 소비량 예측 방법론을 구축했습니다.</p>
+  <p>따라서 현재 모델의 예측값을 실제 선박 엔진의 연료 소비량으로 직접 해석해서는 안 됩니다.</p>
+</section>
+
+<section class="section-block">
+  <div class="section-heading compact"><div><span class="section-number">01</span><h2>확장 방향</h2></div></div>
+  <div class="industry-flow">
+    <div><span>DATA</span><strong>실제 엔진 데이터</strong><small>RPM · Load · Torque</small></div>
+    <i>→</i>
+    <div><span>MODEL</span><strong>정상 소비량 예측</strong><small>운전 조건 기반</small></div>
+    <i>→</i>
+    <div><span>COMPARE</span><strong>Residual 분석</strong><small>실제값 - 예측값</small></div>
+    <i>→</i>
+    <div><span>ACTION</span><strong>이상 후보 점검</strong><small>정비 이력 결합</small></div>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="variable-cloud">
+    <span>RPM</span><span>Load</span><span>Torque</span><span>Temperature</span><span>Pressure</span><span>Fuel Flow</span>
+  </div>
+</section>
+
+<div class="note info large-note">
+  핵심 가치는 차량 데이터를 선박 데이터라고 주장하는 것이 아니라,
+  <b>연료 소비량 예측 · 영향요인 분석 · 이상 패턴 탐지 방법론</b>을 구축하고
+  실제 조선·중공업용 엔진 데이터 확보 시 확장 가능한 구조를 제시하는 데 있습니다.
+</div>
+
+{% endblock %}

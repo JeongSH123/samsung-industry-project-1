@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}데이터 구조{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <span class="eyebrow">DATA OVERVIEW</span>
+  <h1>데이터 구조</h1>
+  <p>모델이 학습하는 데이터의 규모와 변수 구성을 먼저 확인합니다.</p>
+</div>
+
+<div class="page-ribbon"><span>Clean Dataset</span><strong>분석용 정제 데이터 기준</strong><small>중복 제거 후 모델 학습에 사용되는 데이터 구조</small></div>
+
+<div class="metric-grid three">
+  <div class="metric-card"><span>분석 데이터</span><strong>{{ rows | int }}</strong><small>rows</small></div>
+  <div class="metric-card"><span>컬럼</span><strong>{{ cols }}</strong><small>columns</small></div>
+  <div class="metric-card target"><span>Target</span><strong class="metric-text">{{ target }}</strong></div>
+</div>
+
+<section class="section-block">
+  <div class="section-heading compact"><div><span class="section-number">01</span><h2>데이터 미리보기</h2></div></div>
+  <div class="table-card table-wrap">{{ preview|safe }}</div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading compact"><div><span class="section-number">02</span><h2>컬럼 타입</h2></div></div>
+  <div class="table-card">
+    <table>
+      <tr><th>Column</th><th>Data Type</th></tr>
+      {% for r in dtype_rows %}
+      <tr><td>{{ r.column }}</td><td><span class="type-pill">{{ r.dtype }}</span></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="note info">범주형 변수는 머신러닝 단계에서 One-Hot Encoding을 적용합니다.</div>
+</section>
+
+{% endblock %}

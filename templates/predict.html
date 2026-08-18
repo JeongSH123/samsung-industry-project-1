@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}연료소비량 예측{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <span class="eyebrow">LIVE PREDICTION</span>
+  <h1>연료소비량 예측</h1>
+  <p>최종 선정된 4개 조건을 입력하면 XGBoost가 정상 예상 복합 연료소비량을 계산합니다.</p>
+</div>
+
+<div class="trust-row">
+  <span><i class="trust-dot"></i> 최종 모델 XGBoost</span>
+  <span>4-Feature Input</span>
+  <span>Residual Monitoring</span>
+</div>
+
+<div class="prediction-layout">
+  <section class="form-panel">
+    <div class="form-panel-head">
+      <span class="model-dot"></span>
+      <div>
+        <strong>4-Feature Tuned XGBoost</strong>
+        <small>Engine Size · Fuel Type · Vehicle Class · Transmission</small>
+      </div>
+    </div>
+
+    <form method="post" class="form-card">
+      <div class="field">
+        <label>엔진 배기량 <span>L</span></label>
+        <input type="number" name="engine_size" min="{{ engine_min }}" max="{{ engine_max }}" step="0.1" value="{{ form_values.engine_size }}" required>
+      </div>
+
+      <div class="field-grid two">
+        <div class="field">
+          <label>연료 종류</label>
+          <select name="fuel_type">
+            {% for v in fuel_types %}
+            <option value="{{ v.code }}" {% if v.code == form_values.fuel_type %}selected{% endif %}>{{ v.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label>차량 등급</label>
+          <select name="vehicle_class">
+            {% for v in vehicle_classes %}
+            <option value="{{ v.code }}" {% if v.code == form_values.vehicle_class %}selected{% endif %}>{{ v.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>변속기</label>
+        <select name="transmission">
+          {% for v in transmissions %}
+          <option value="{{ v.code }}" {% if v.code == form_values.transmission %}selected{% endif %}>{{ v.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field optional-field">
+        <label>실제 연료 소비량 <span>비교용 · 선택</span></label>
+        <input type="number" name="actual_consumption" min="0" step="0.01" value="{{ form_values.actual_consumption }}" placeholder="예: 11.50">
+        <small>실제 측정값이 있다면 입력하세요. 비워두면 예측값만 표시됩니다.</small>
+      </div>
+
+      <button class="submit-btn" type="submit">연료 소비량 예측하기</button>
+    </form>
+
+    <div class="note info compact-note">
+      Model Year는 별도 재튜닝 검증에서 성능 개선이 확인되지 않아 최종 입력에서 제외했습니다.
+    </div>
+  </section>
+
+  <aside class="explain-panel">
+    <span class="eyebrow">HOW IT WORKS</span>
+    <h2>예측값과 실제값을<br>함께 비교합니다</h2>
+    <div class="explain-step"><span>1</span><p><b>4개 차량 조건</b>으로 정상 예상 소비량을 계산합니다.</p></div>
+    <div class="explain-step"><span>2</span><p>실제 소비량이 있으면 <b>Residual = 실제값 - 예측값</b>을 계산합니다.</p></div>
+    <div class="explain-step"><span>3</span><p>큰 양의 Residual은 <b>추가 점검이 필요한 후보</b>로 해석합니다.</p></div>
+  </aside>
+</div>
+
+{% if result %}
+<section class="result-zone">
+  <div class="result-header">
+    <span class="eyebrow">PREDICTION RESULT</span>
+    <h2>예측 결과</h2>
+  </div>
+
+  <div class="metric-grid four">
+    <div class="metric-card accent"><span>XGBoost 예측값</span><strong>{{ result.prediction }}</strong><small>L/100km</small></div>
+
+    {% if result.actual is not none %}
+    <div class="metric-card"><span>실제값</span><strong>{{ result.actual }}</strong><small>L/100km</small></div>
+    <div class="metric-card"><span>Residual</span><strong>{{ "%+.2f"|format(result.residual) }}</strong><small>L/100km</small></div>
+    <div class="metric-card"><span>절대 오차</span><strong>{{ result.absolute_error }}</strong><small>L/100km</small></div>
+    {% else %}
+    <div class="metric-card"><span>전체 데이터 평균</span><strong>{{ result.mean }}</strong><small>L/100km</small></div>
+    <div class="metric-card"><span>평균 대비</span><strong>{{ "%+.2f"|format(result.difference) }}</strong><small>L/100km</small></div>
+    {% endif %}
+  </div>
+
+  <div class="note {{ result.level_class }}">{{ result.level }}</div>
+
+  {% if result.actual is not none %}
+  <div class="comparison-card">
+    <div>
+      <span class="comparison-label">실제값 vs 예측값</span>
+      <h3>{{ result.residual_status }}</h3>
+      <p>{{ result.comparison_message }}</p>
+      {% if result.error_percent is not none %}
+      <small>실제값 기준 절대 오차율 · <b>{{ result.error_percent }}%</b></small>
+      {% endif %}
+    </div>
+    <div class="threshold-badge">
+      <span>Residual 상위 5% 기준</span>
+      <strong>{{ "%.2f"|format(result.residual_threshold) }}</strong>
+      <small>L/100km</small>
+    </div>
+  </div>
+
+  <div class="note info">이 기준을 넘는 사례는 고장 확정이 아니라 추가 점검이 필요한 이상징후 후보입니다.</div>
+  {% endif %}
+</section>
+{% endif %}
+
+{% endblock %}

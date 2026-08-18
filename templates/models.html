@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}모델 비교{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <span class="eyebrow">MODEL COMPARISON</span>
+  <h1>튜닝 모델 성능 비교</h1>
+  <p>동일한 Feature와 Train/Test 조건에서 Extra Trees, Random Forest, XGBoost를 비교했습니다.</p>
+</div>
+
+<div class="page-ribbon"><span>Model Arena</span><strong>같은 조건에서 성능을 비교합니다</strong><small>CV와 Test 성능을 함께 확인해 일반화 성능을 판단</small></div>
+
+<div class="note info">
+  8개의 하이퍼파라미터 후보 조합 × 3-Fold CV 조건에서 RandomizedSearchCV를 수행했습니다.
+</div>
+
+<section class="analysis-card">
+  <div class="analysis-head"><div><span>01</span><h2>튜닝 후 성능 수치</h2></div><p>R²는 높을수록, 오차 지표는 낮을수록 좋습니다.</p></div>
+  <div class="table-card">
+    <table>
+      <tr><th>Model</th><th>CV R²</th><th>Test R²</th><th>MSE</th><th>RMSE</th><th>MAE</th></tr>
+      {% for r in result_rows %}
+      <tr><td><b>{{ r.model }}</b></td><td>{{ r.cv_r2 }}</td><td>{{ r.test_r2 }}</td><td>{{ r.mse }}</td><td>{{ r.rmse }}</td><td>{{ r.mae }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<div class="content-grid two">
+  <section class="analysis-card">
+    <div class="analysis-head"><div><span>02</span><h2>CV R² / Test R²</h2></div></div>
+    <img class="chart" src="data:image/png;base64,{{ charts.r2 }}">
+    <div class="note success"><b>XGBoost</b>가 Test R² <b>0.9526</b>으로 가장 높고 CV R²도 세 모델 중 가장 높았습니다.</div>
+  </section>
+
+  <section class="analysis-card">
+    <div class="analysis-head"><div><span>03</span><h2>MSE 비교</h2></div></div>
+    <img class="chart" src="data:image/png;base64,{{ charts.mse }}">
+    <div class="note success">XGBoost MSE = <b>0.4072</b>로 세 모델 중 가장 낮았습니다.</div>
+  </section>
+</div>
+
+<section class="analysis-card">
+  <div class="analysis-head"><div><span>04</span><h2>RMSE / MAE 비교</h2></div></div>
+  <img class="chart" src="data:image/png;base64,{{ charts.errors }}">
+  <div class="note info">
+    XGBoost는 RMSE <b>0.6381</b>로 가장 낮았습니다.
+    MAE는 Extra Trees가 0.4573으로 소폭 더 낮지만, XGBoost도 0.4602로 차이가 매우 작습니다.
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-heading compact"><div><span class="section-number">05</span><h2>기존 Random Forest 대비 개선</h2></div></div>
+  <div class="metric-grid four">
+    <div class="metric-card"><span>Test R² 증가</span><strong>+{{ "%.4f"|format(improvement.r2) }}</strong></div>
+    <div class="metric-card"><span>MSE 감소</span><strong>{{ "%.2f"|format(improvement.mse_pct) }}%</strong></div>
+    <div class="metric-card"><span>RMSE 감소</span><strong>{{ "%.2f"|format(improvement.rmse_pct) }}%</strong></div>
+    <div class="metric-card"><span>MAE 감소</span><strong>{{ "%.2f"|format(improvement.mae_pct) }}%</strong></div>
+  </div>
+</section>
+
+<section class="analysis-card">
+  <div class="analysis-head"><div><span>06</span><h2>RandomizedSearchCV 최적 파라미터</h2></div></div>
+  <div class="table-card">
+    <table>
+      <tr><th>Model</th><th>Parameter</th><th>Best Value</th></tr>
+      {% for r in param_rows %}
+      <tr><td>{{ r.model }}</td><td>{{ r.parameter }}</td><td>{{ r.value }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<section class="winner-card">
+  <span class="winner-badge">FINAL MODEL</span>
+  <h2>XGBoost Regressor</h2>
+  <p>Test R²와 MSE·RMSE, CV 성능을 종합해 최종 모델로 선정했습니다.</p>
+  <div class="winner-metrics">
+    <div><span>Test R²</span><strong>0.9526</strong></div>
+    <div><span>MSE</span><strong>0.4072</strong></div>
+    <div><span>RMSE</span><strong>0.6381</strong></div>
+    <div><span>MAE</span><strong>0.4602</strong></div>
+  </div>
+</section>
+
+{% endblock %}

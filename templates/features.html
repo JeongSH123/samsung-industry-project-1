@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Feature Selection{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <span class="eyebrow">FEATURE SELECTION</span>
+  <h1>예측에 사용할 변수만 남깁니다</h1>
+  <p>상관계수가 높다는 이유만으로 선택하지 않고 Leakage, 정보 중복, 추가 예측 기여도를 함께 확인합니다.</p>
+</div>
+
+<div class="page-ribbon"><span>Selection Logic</span><strong>상관계수만으로 Feature를 고르지 않습니다</strong><small>사용 가능성 · Leakage · 정보 중복 · 중요도를 함께 검토</small></div>
+
+<section class="analysis-card">
+  <div class="analysis-head"><div><span>01</span><h2>Data Leakage 후보</h2></div><p>예측 전에 실제로 알 수 있는 변수인지까지 검토합니다.</p></div>
+  <div class="table-card">
+    <table>
+      <tr><th>Feature</th><th>Decision</th><th>Reason</th></tr>
+      {% for r in leakage_rows %}
+      <tr><td>{{ r.feature }}</td><td><span class="decision-pill">{{ r.decision }}</span></td><td>{{ r.reason }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<section class="analysis-card">
+  <div class="analysis-head"><div><span>02</span><h2>다중공선성</h2></div></div>
+  <div class="note warning large-note">
+    Engine Size와 Cylinders의 Pearson 상관계수는 약 <b>0.93</b>, VIF는 약 <b>7.29</b>입니다.
+  </div>
+</section>
+
+<section class="analysis-card">
+  <div class="analysis-head"><div><span>03</span><h2>Permutation Importance</h2></div><p>각 변수의 추가 예측 기여도를 확인합니다.</p></div>
+  <img class="chart" src="data:image/png;base64,{{ chart }}">
+  <div class="table-card compact-table">
+    <table>
+      <tr><th>Feature</th><th>Importance</th></tr>
+      {% for r in importance_rows %}<tr><td>{{ r.feature }}</td><td>{{ r.importance }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="note info">Cylinders는 Target과 관계는 높지만 Engine Size와 정보가 많이 중복되고 추가 예측 기여도가 낮아 최종 Feature에서 제외했습니다.</div>
+</section>
+
+<section class="analysis-card soft-accent">
+  <div class="analysis-head"><div><span>04</span><h2>Model Year 추가 재튜닝 검증</h2></div><p>EDA에서 보였던 연도 정보가 실제 예측에도 도움이 되는지 별도로 확인합니다.</p></div>
+  <img class="chart" src="data:image/png;base64,{{ model_year_chart }}">
+  <div class="table-card compact-table">
+    <table>
+      <tr><th>Model</th><th>Test R²</th><th>MSE</th><th>RMSE</th><th>MAE</th></tr>
+      {% for r in model_year_validation %}
+      <tr><td><b>{{ r.model }}</b></td><td>{{ r.test_r2 }}</td><td>{{ r.mse }}</td><td>{{ r.rmse }}</td><td>{{ r.mae }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="note warning">
+    Model Year를 추가해 다시 튜닝했지만 Test R²가 0.9489 → 0.9471로 낮아지고 RMSE·MAE도 증가했습니다.
+    따라서 Model Year는 최종 예측 입력에서 제외하고 EDA·산업 확장성 설명용 변수로 유지합니다.
+  </div>
+</section>
+
+<section class="final-feature">
+  <span class="eyebrow">FINAL INPUT</span>
+  <h2>최종 4개 Feature</h2>
+  <div class="chips">
+    {% for f in final_features %}<span>{{ f }}</span>{% endfor %}
+  </div>
+</section>
+
+{% endblock %}
